@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Encuesta BANGE 2020–2025</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #1E3A8A 0%, #2563EB 100%);
+      min-height: 100vh;
+      padding: 24px 16px;
+    }
+
+    /* ── CONTENEDOR ── */
+    .card {
+      max-width: 780px;
+      margin: 0 auto;
+      background: #fff;
+      border-radius: 16px;
+      box-shadow: 0 12px 48px rgba(0,0,0,.25);
+      overflow: hidden;
+    }
+
+    /* ── CABECERA ── */
+    .header {
+      background: #1E3A8A;
+      color: #fff;
+      padding: 36px 32px 28px;
+      text-align: center;
+    }
+    .header img { max-height: 80px; margin-bottom: 18px; }
+    .header h1 { font-size: 1.35rem; line-height: 1.5; margin-bottom: 18px; }
+    .header .intro { font-size: .88rem; line-height: 1.75; opacity: .93; text-align: left; }
+    .header .intro p { margin-bottom: 10px; }
+    .header .instrucciones {
+      margin-top: 18px;
+      background: rgba(255,255,255,.12);
+      border-radius: 10px;
+      padding: 14px 18px;
+      font-size: .85rem;
+      text-align: left;
+      line-height: 1.7;
+    }
+    .header .instrucciones strong { display: block; margin-bottom: 6px; font-size: .9rem; }
+    .scale-legend {
+      display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px;
+    }
+    .scale-legend span {
+      background: rgba(255,255,255,.18);
+      border-radius: 6px;
+      padding: 3px 8px;
+      font-size: .78rem;
+    }
+
+    /* ── BARRA DE PROGRESO ── */
+    .progress-wrap { height: 6px; background: #E5E7EB; }
+    .progress-bar  { height: 100%; background: #F59E0B; width: 0%; transition: width .35s ease; }
+
+    /* ── CUERPO DEL FORMULARIO ── */
+    .body { padding: 36px 32px; }
+
+    /* ── SECCIONES ── */
+    .section { display: none; }
+    .section.active { display: block; animation: fadeUp .3s ease; }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(12px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .section-title {
+      font-size: 1.1rem; font-weight: 700;
+      color: #1E3A8A; margin-bottom: 4px;
+    }
+    .section-subtitle {
+      font-size: .83rem; color: #6B7280;
+      margin-bottom: 28px; line-height: 1.6;
+    }
+
+    /* ── PREGUNTA ── */
+    .question { margin-bottom: 28px; }
+    .q-label {
+      display: block; font-size: .95rem; font-weight: 600;
+      color: #111827; margin-bottom: 10px;
+    }
+    .q-label .req { color: #EF4444; }
+    .q-hint { font-size: .82rem; color: #6B7280; margin-bottom: 8px; }
+
+    /* ── OPCIONES RADIO ── */
+    .opt {
+      display: flex; align-items: center; gap: 10px;
+      padding: 11px 14px; margin-bottom: 7px;
+      border: 2px solid #E5E7EB; border-radius: 9px;
+      cursor: pointer; transition: border-color .18s, background .18s;
+      font-size: .9rem; color: #1F2937;
+    }
+    .opt:hover { border-color: #1E3A8A; background: #EFF6FF; }
+    .opt input[type="radio"] { accent-color: #1E3A8A; width: 16px; height: 16px; flex-shrink: 0; }
+    .opt.selected { border-color: #1E3A8A; background: #EFF6FF; }
+
+    /* ── OTRO (texto inline) ── */
+    .opt-otro-text {
+      border: none; border-bottom: 1px solid #9CA3AF;
+      outline: none; font-size: .88rem; color: #111827;
+      background: transparent; width: 180px; margin-left: 4px;
+    }
+
+    /* ── SELECT ── */
+    select {
+      width: 100%; padding: 11px 14px;
+      border: 2px solid #E5E7EB; border-radius: 9px;
+      font-size: .9rem; background: #fff; cursor: pointer;
+      color: #1F2937;
+    }
+    select:focus { outline: none; border-color: #1E3A8A; }
+
+    /* ── TEXTAREA ── */
+    textarea {
+      width: 100%; padding: 11px 14px;
+      border: 2px solid #E5E7EB; border-radius: 9px;
+      font-size: .9rem; font-family: inherit;
+      resize: vertical; min-height: 90px; color: #1F2937;
+    }
+    textarea:focus { outline: none; border-color: #1E3A8A; }
+
+    /* ── TABLA LIKERT ── */
+    .likert-wrap { overflow-x: auto; }
+    .likert {
+      width: 100%; border-collapse: collapse;
+      font-size: .85rem;
+    }
+    .likert thead th {
+      background: #F3F4F6; padding: 10px 8px;
+      text-align: center; font-weight: 700; color: #374151;
+      white-space: nowrap;
+    }
+    .likert thead th:first-child { text-align: left; min-width: 220px; }
+    .likert tbody tr:nth-child(even) { background: #F9FAFB; }
+    .likert tbody td {
+      padding: 10px 8px; border-bottom: 1px solid #E5E7EB;
+      text-align: center; vertical-align: middle;
+    }
+    .likert tbody td:first-child { text-align: left; color: #1F2937; line-height: 1.4; }
+    .likert input[type="radio"] { accent-color: #1E3A8A; width: 17px; height: 17px; cursor: pointer; }
+
+    /* ── BOTONES ── */
+    .btn-row { display: flex; gap: 12px; margin-top: 36px; }
+    .btn {
+      padding: 13px 28px; border: none; border-radius: 9px;
+      font-size: .95rem; font-weight: 700; cursor: pointer;
+      transition: transform .15s, box-shadow .15s;
+    }
+    .btn:hover { transform: translateY(-2px); }
+    .btn-next {
+      flex: 1; background: #1E3A8A; color: #fff;
+    }
+    .btn-next:hover { box-shadow: 0 4px 14px rgba(30,58,138,.35); }
+    .btn-back {
+      background: #E5E7EB; color: #374151;
+    }
+    .btn-back:hover { background: #D1D5DB; }
+    .btn-send {
+      flex: 1; background: #F59E0B; color: #fff;
+    }
+    .btn-send:hover { box-shadow: 0 4px 14px rgba(245,158,11,.4); }
+
+    /* ── MENSAJE FINAL ── */
+    .success {
+      text-align: center; padding: 64px 32px;
+    }
+    .success .check { font-size: 3.5rem; margin-bottom: 16px; }
+    .success h2 { color: #059669; font-size: 1.5rem; margin-bottom: 12px; }
+    .success p  { color: #6B7280; font-size: .95rem; line-height: 1.7; }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 600px) {
+      .body { padding: 24px 18px; }
+      .header { padding: 28px 18px 22px; }
+      .header h1 { font-size: 1.1rem; }
+      .likert thead th:first-child { min-width: 140px; }
+      .btn-row { flex-direction: column; }
+    }
+  </style>
+</head>
+<body>
+<div class="card">
+
+  <!-- CABECERA -->
+  <div class="header">
+    <img src="logo_encuesta.png" alt="Logo BANGE" onerror="this.style.display='none'">
+    <h1>Evaluación del fortalecimiento institucional de BANGE (2020–2025)</h1>
+
+    <div class="intro">
+      <p>La presente encuesta forma parte de un estudio académico desarrollado por la estudiante <strong>Agustina Mangue Nguema</strong>, en el marco de su Trabajo de Fin de Grado para la obtención del <strong>Grado II de Licenciatura en Administración de Empresas</strong> en la <strong>Universidad Afro-Americana de África Central (AAUCA)</strong>.</p>
+      <p>El objetivo de este estudio es analizar la percepción de empleados, clientes y especialistas del sector financiero sobre el proceso de fortalecimiento institucional, modernización y transformación digital del <strong>Banco Nacional de Guinea Ecuatorial (BANGE)</strong> durante el período 2020–2025.</p>
+      <p>La información recopilada permitirá evaluar dimensiones relacionadas con el capital humano, la transformación digital, la gobernanza corporativa y la expansión operativa del banco, con el propósito de identificar los avances logrados, así como los principales desafíos y oportunidades de mejora.</p>
+      <p>La participación en esta encuesta es <strong>voluntaria y completamente anónima</strong>. Los datos obtenidos serán utilizados exclusivamente con <strong>fines académicos y de investigación</strong>, garantizando en todo momento la confidencialidad de la información proporcionada.</p>
+      <p>Se agradece sinceramente su colaboración y el tiempo dedicado a responder este cuestionario.</p>
+    </div>
+
+    <div class="instrucciones">
+      <strong>📋 Instrucciones generales</strong>
+      • La encuesta es anónima.<br>
+      • Seleccione la opción que mejor represente su opinión.<br>
+      • En las preguntas de escala utilice:
+      <div class="scale-legend">
+        <span>1 = Totalmente en desacuerdo</span>
+        <span>2 = En desacuerdo</span>
+        <span>3 = Neutral</span>
+        <span>4 = De acuerdo</span>
+        <span>5 = Totalmente de acuerdo</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- BARRA DE PROGRESO -->
+  <div class="progress-wrap"><div class="progress-bar" id="progressBar"></div></div>
+
+  <!-- FORMULARIO -->
+  <div class="body">
+  <form id="form" novalidate>
+
+    <!-- ══════════════════════════════════════════
+         SECCIÓN I: INFORMACIÓN GENERAL
+    ══════════════════════════════════════════ -->
+    <div class="section active" data-sec="1">
+      <div class="section-title">SECCIÓN I: INFORMACIÓN GENERAL</div>
+      <div class="section-subtitle">Por favor, proporcione la siguiente información básica.</div>
+
+      <!-- P1 -->
+      <div class="question" id="q1">
+        <label class="q-label">1. Tipo de participante <span class="req">*</span></label>
+        <label class="opt"><input type="radio" name="p1" value="Empleado de BANGE" required> Empleado de BANGE</label>
+        <label class="opt"><input type="radio" name="p1" value="Cliente de BANGE"> Cliente de BANGE</label>
+        <label class="opt"><input type="radio" name="p1" value="Experto del sector financiero"> Experto del sector financiero</label>
+      </div>
+
+      <!-- P2 -->
+      <div class="question">
+        <label class="q-label">2. Género <span class="req">*</span></label>
+        <label class="opt"><input type="radio" name="p2" value="Masculino" required> Masculino</label>
+        <label class="opt"><input type="radio" name="p2" value="Femenino"> Femenino</label>
+        <label class="opt"><input type="radio" name="p2" value="Prefiero no decir"> Prefiero no decir</label>
+      </div>
+
+      <!-- P3 -->
+      <div class="question">
+        <label class="q-label">3. Rango de edad <span class="req">*</span></label>
+        <label class="opt"><input type="radio" name="p3" value="18 – 30 años" required> 18 – 30 años</label>
+        <label class="opt"><input type="radio" name="p3" value="31 – 45 años"> 31 – 45 años</label>
+        <label class="opt"><input type="radio" name="p3" value="46 – 60 años"> 46 – 60 años</label>
+        <label class="opt"><input type="radio" name="p3" value="Más de 60 años"> Más de 60 años</label>
+      </div>
+
+      <!-- P4 -->
+      <div class="question">
+        <label class="q-label">4. Nivel educativo <span class="req">*</span></label>
+        <select name="p4" required>
+          <option value="">— Seleccione —</option>
+          <option>Educación secundaria</option>
+          <option>Formación técnica o profesional</option>
+          <option>Licenciatura / Grado universitario</option>
+          <option>Postgrado (Máster / Doctorado)</option>
+        </select>
+      </div>
+
+      <!-- P5 -->
+      <div class="question">
+        <label class="q-label">5. Provincia de residencia <span class="req">*</span></label>
+        <select name="p5" required>
+          <option value="">— Seleccione —</option>
+          <option>Bioko Norte (Malabo)</option>
+          <option>Bioko Sur</option>
+          <option>Litoral (Bata)</option>
+          <option>Centro Sur</option>
+          <option>Kié-Ntem</option>
+          <option>Wele-Nzas</option>
+          <option>Annobón</option>
+        </select>
+      </div>
+
+      <!-- P6 -->
+      <div class="question">
+        <label class="q-label">6. Años de relación con BANGE <span class="req">*</span></label>
+        <label class="opt"><input type="radio" name="p6" value="2 – 5 años" required> 2 – 5 años</label>
+        <label class="opt"><input type="radio" name="p6" value="6 – 10 años"> 6 – 10 años</label>
+        <label class="opt"><input type="radio" name="p6" value="Más de 10 años"> Más de 10 años</label>
+      </div>
+
+      <div class="btn-row">
+        <button type="button" class="btn btn-next" onclick="next()">Siguiente →</button>
+      </div>
+    </div>
+
+    <!-- ══════════════════════════════════════════
+         SECCIÓN II: CAPITAL HUMANO (solo empleados)
+    ══════════════════════════════════════════ -->
+    <div class="section" data-sec="2" id="sec2">
+      <div class="section-title">SECCIÓN II: CAPITAL HUMANO</div>
+      <div class="section-subtitle">Solo para empleados de BANGE. Indique su nivel de acuerdo (1 = Totalmente en desacuerdo · 5 = Totalmente de acuerdo).</div>
+
+      <!-- P7-13 Likert -->
+      <div class="question">
+        <label class="q-label">Indique su nivel de acuerdo con las siguientes afirmaciones: <span class="req">*</span></label>
+        <div class="likert-wrap">
+          <table class="likert" id="likert-ch">
+            <thead>
+              <tr>
+                <th>Afirmación</th>
+                <th>1</th><th>2</th><th>3</th><th>4</th><th>5</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- P14 -->
+      <div class="question">
+        <label class="q-label">14. Áreas de formación a fortalecer:</label>
+        <textarea name="p14" placeholder="Escriba aquí sus comentarios…"></textarea>
+      </div>
+
+      <div class="btn-row">
+        <button type="button" class="btn btn-back" onclick="back()">← Anterior</button>
+        <button type="button" class="btn btn-next" onclick="next()">Siguiente →</button>
+      </div>
+    </div>
+
+    <!-- ══════════════════════════════════════════
+         SECCIÓN III: TRANSFORMACIÓN DIGITAL
+    ══════════════════════════════════════════ -->
+    <div class="section" data-sec="3">
+      <div class="section-title">SECCIÓN III: TRANSFORMACIÓN DIGITAL</div>
+      <div class="section-subtitle">Evaluación de los servicios digitales de BANGE.</div>
+
+      <!-- P15 -->
+      <div class="question">
+        <label class="q-label">15. Uso de banca digital de BANGE <span class="req">*</span></label>
+        <label class="opt"><input type="radio" name="p15" value="Sí, frecuentemente" required> Sí, frecuentemente</label>
+        <label class="opt"><input type="radio" name="p15" value="Sí, ocasionalmente"> Sí, ocasionalmente</label>
+        <label class="opt"><input type="radio" name="p15" value="No, pero conozco los servicios"> No, pero conozco los servicios</label>
+        <label class="opt"><input type="radio" name="p15" value="No, y los desconozco"> No, y los desconozco</label>
+      </div>
+
+      <!-- P16-22 Likert (condicional) -->
+      <div id="bloque-digital">
+        <div class="question">
+          <label class="q-label">Indique su nivel de acuerdo: <span class="req">*</span></label>
+          <div class="likert-wrap">
+            <table class="likert" id="likert-td">
+              <thead>
+                <tr>
+                  <th>Afirmación</th>
+                  <th>1</th><th>2</th><th>3</th><th>4</th><th>5</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- P23 -->
+      <div class="question">
+        <label class="q-label">23. Funcionalidades que le gustaría añadir:</label>
+        <textarea name="p23" placeholder="Escriba aquí sus sugerencias…"></textarea>
+      </div>
+
+      <div class="btn-row">
+        <button type="button" class="btn btn-back" onclick="back()">← Anterior</button>
+        <button type="button" class="btn btn-next" onclick="next()">Siguiente →</button>
+      </div>
+    </div>
+
+    <!-- ══════════════════════════════════════════
+         SECCIÓN IV: GOBERNANZA CORPORATIVA
+    ══════════════════════════════════════════ -->
+    <div class="section" data-sec="4">
+      <div class="section-title">SECCIÓN IV: GOBERNANZA CORPORATIVA</div>
+      <div class="section-subtitle">Indique su nivel de acuerdo (1 = Totalmente en desacuerdo · 5 = Totalmente de acuerdo).</div>
+
+      <div class="question">
+        <label class="q-label">Indique su nivel de acuerdo con las siguientes afirmaciones: <span class="req">*</span></label>
+        <div class="likert-wrap">
+          <table class="likert" id="likert-gc">
+            <thead>
+              <tr>
+                <th>Afirmación</th>
+                <th>1</th><th>2</th><th>3</th><th>4</th><th>5</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="btn-row">
+        <button type="button" class="btn btn-back" onclick="back()">← Anterior</button>
+        <button type="button" class="btn btn-next" onclick="next()">Siguiente →</button>
+      </div>
+    </div>
+
+    <!-- ══════════════════════════════════════════
+         SECCIÓN V: EXPANSIÓN OPERATIVA
+    ══════════════════════════════════════════ -->
+    <div class="section" data-sec="5">
+      <div class="section-title">SECCIÓN V: EXPANSIÓN OPERATIVA</div>
+      <div class="section-subtitle">Indique su nivel de acuerdo (1 = Totalmente en desacuerdo · 5 = Totalmente de acuerdo).</div>
+
+      <div class="question">
+        <label class="q-label">Indique su nivel de acuerdo con las siguientes afirmaciones: <span class="req">*</span></label>
+        <div class="likert-wrap">
+          <table class="likert" id="likert-eo">
+            <thead>
+              <tr>
+                <th>Afirmación</th>
+                <th>1</th><th>2</th><th>3</th><th>4</th><th>5</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="btn-row">
+        <button type="button" class="btn btn-back" onclick="back()">← Anterior</button>
+        <button type="button" class="btn btn-next" onclick="next()">Siguiente →</button>
+      </div>
+    </div>
+
+    <!-- ══════════════════════════════════════════
+         SECCIÓN VI: VALORACIÓN GLOBAL
+    ══════════════════════════════════════════ -->
+    <div class="section" data-sec="6">
+      <div class="section-title">SECCIÓN VI: VALORACIÓN GLOBAL</div>
+      <div class="section-subtitle">Evaluación general del proceso de modernización de BANGE (2020–2025).</div>
+
+      <!-- P37 -->
+      <div class="question">
+        <label class="q-label">37. Valoración general del proceso de modernización (2020–2025) <span class="req">*</span></label>
+        <label class="opt"><input type="radio" name="p37" value="Muy positiva" required> Muy positiva</label>
+        <label class="opt"><input type="radio" name="p37" value="Positiva"> Positiva</label>
+        <label class="opt"><input type="radio" name="p37" value="Neutral"> Neutral</label>
+        <label class="opt"><input type="radio" name="p37" value="Negativa"> Negativa</label>
+        <label class="opt"><input type="radio" name="p37" value="Muy negativa"> Muy negativa</label>
+      </div>
+
+      <!-- P38 -->
+      <div class="question">
+        <label class="q-label">38. Avance más significativo <span class="req">*</span></label>
+        <label class="opt"><input type="radio" name="p38" value="Capacitación del personal" required> Capacitación del personal</label>
+        <label class="opt"><input type="radio" name="p38" value="Transformación digital"> Transformación digital</label>
+        <label class="opt"><input type="radio" name="p38" value="Gobernanza institucional"> Gobernanza institucional</label>
+        <label class="opt"><input type="radio" name="p38" value="Expansión de servicios"> Expansión de servicios</label>
+        <label class="opt">
+          <input type="radio" name="p38" value="Otro">
+          Otro: <input type="text" name="p38_otro" class="opt-otro-text" placeholder="especifique">
+        </label>
+      </div>
+
+      <!-- P39 -->
+      <div class="question">
+        <label class="q-label">39. Principal desafío pendiente <span class="req">*</span></label>
+        <label class="opt"><input type="radio" name="p39" value="Formación del personal" required> Formación del personal</label>
+        <label class="opt"><input type="radio" name="p39" value="Mejora de servicios digitales"> Mejora de servicios digitales</label>
+        <label class="opt"><input type="radio" name="p39" value="Transparencia y comunicación"> Transparencia y comunicación</label>
+        <label class="opt"><input type="radio" name="p39" value="Cobertura territorial"> Cobertura territorial</label>
+        <label class="opt"><input type="radio" name="p39" value="Reducción de tiempos de espera"> Reducción de tiempos de espera</label>
+        <label class="opt">
+          <input type="radio" name="p39" value="Otro">
+          Otro: <input type="text" name="p39_otro" class="opt-otro-text" placeholder="especifique">
+        </label>
+      </div>
+
+      <!-- P40 -->
+      <div class="question">
+        <label class="q-label">40. Comentarios o sugerencias</label>
+        <textarea name="p40" placeholder="Escriba aquí sus comentarios o sugerencias…"></textarea>
+      </div>
+
+      <div class="btn-row">
+        <button type="button" class="btn btn-back" onclick="back()">← Anterior</button>
+        <button type="button" class="btn btn-send" onclick="enviar()">Enviar encuesta ✓</button>
+      </div>
+    </div>
+
+  </form>
+  </div><!-- /body -->
+</div><!-- /card -->
+
+<script src="script.js"></script>
+</body>
+</html>
